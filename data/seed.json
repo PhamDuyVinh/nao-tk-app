@@ -1,0 +1,155 @@
+{
+  "schema": "nao-brain",
+  "schemaVersion": 1,
+  "ai": [
+    {
+      "id": "ai-claude",
+      "name": "Claude",
+      "provider": "Anthropic",
+      "website": "https://claude.ai",
+      "pricing": "freemium",
+      "strengths": "Văn bản dài, lập trình",
+      "weaknesses": "Có hạn mức sử dụng",
+      "features": "Trò chuyện, viết, lập trình, phân tích tài liệu",
+      "limits": "Hạn mức gói miễn phí thay đổi theo thời gian, cần kiểm tra trang chính thức.",
+      "api": "Cần kiểm tra điều khoản và giá API tại trang của nhà cung cấp.",
+      "status": "",
+      "source": "Nhận định ban đầu, chưa kiểm chứng",
+      "verifiedAt": "",
+      "createdAt": "2000-01-01T00:00:00.000Z",
+      "updatedAt": "2000-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "ai-chatgpt",
+      "name": "ChatGPT",
+      "provider": "OpenAI",
+      "website": "https://chatgpt.com",
+      "pricing": "freemium",
+      "strengths": "Đa dụng",
+      "weaknesses": "Có thể trả lời sai một cách tự tin",
+      "features": "Trò chuyện, lập trình, hình ảnh, giọng nói",
+      "limits": "Hạn mức gói miễn phí thay đổi theo thời gian, cần kiểm tra trang chính thức.",
+      "api": "Cần kiểm tra điều khoản và giá API tại trang của nhà cung cấp.",
+      "status": "",
+      "source": "Nhận định ban đầu, chưa kiểm chứng",
+      "verifiedAt": "",
+      "createdAt": "2000-01-01T00:00:00.000Z",
+      "updatedAt": "2000-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "ai-gemini",
+      "name": "Gemini",
+      "provider": "Google",
+      "website": "https://gemini.google.com",
+      "pricing": "freemium",
+      "strengths": "Gắn với hệ sinh thái Google",
+      "weaknesses": "Cần xem kỹ cài đặt quyền riêng tư",
+      "features": "Trò chuyện, đa phương thức, liên kết dịch vụ Google",
+      "limits": "Hạn mức gói miễn phí thay đổi theo thời gian, cần kiểm tra trang chính thức.",
+      "api": "Cần kiểm tra điều khoản và giá API tại trang của nhà cung cấp.",
+      "status": "",
+      "source": "Nhận định ban đầu, chưa kiểm chứng",
+      "verifiedAt": "",
+      "createdAt": "2000-01-01T00:00:00.000Z",
+      "updatedAt": "2000-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "ai-deepseek",
+      "name": "DeepSeek",
+      "provider": "DeepSeek",
+      "website": "https://chat.deepseek.com",
+      "pricing": "freemium",
+      "strengths": "Suy luận và viết mã",
+      "weaknesses": "Cân nhắc nơi lưu dữ liệu trước khi gửi thông tin nhạy cảm",
+      "features": "Trò chuyện, suy luận, lập trình",
+      "limits": "Hạn mức gói miễn phí thay đổi theo thời gian, cần kiểm tra trang chính thức.",
+      "api": "Cần kiểm tra điều khoản và giá API tại trang của nhà cung cấp.",
+      "status": "",
+      "source": "Nhận định ban đầu, chưa kiểm chứng",
+      "verifiedAt": "",
+      "createdAt": "2000-01-01T00:00:00.000Z",
+      "updatedAt": "2000-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "ai-perplexity",
+      "name": "Perplexity",
+      "provider": "Perplexity AI",
+      "website": "https://www.perplexity.ai",
+      "pricing": "freemium",
+      "strengths": "Dẫn nguồn để kiểm tra",
+      "weaknesses": "Vẫn phải mở nguồn để xác minh",
+      "features": "Hỏi đáp kèm tìm kiếm web",
+      "limits": "Hạn mức gói miễn phí thay đổi theo thời gian, cần kiểm tra trang chính thức.",
+      "api": "Cần kiểm tra điều khoản và giá API tại trang của nhà cung cấp.",
+      "status": "",
+      "source": "Nhận định ban đầu, chưa kiểm chứng",
+      "verifiedAt": "",
+      "createdAt": "2000-01-01T00:00:00.000Z",
+      "updatedAt": "2000-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "ai-copilot",
+      "name": "Microsoft Copilot",
+      "provider": "Microsoft",
+      "website": "https://copilot.microsoft.com",
+      "pricing": "freemium",
+      "strengths": "Gắn với hệ sinh thái Microsoft",
+      "weaknesses": "Tính năng khác nhau giữa các gói",
+      "features": "Trò chuyện, tìm kiếm, hỗ trợ công việc",
+      "limits": "Hạn mức gói miễn phí thay đổi theo thời gian, cần kiểm tra trang chính thức.",
+      "api": "Cần kiểm tra điều khoản và giá API tại trang của nhà cung cấp.",
+      "status": "",
+      "source": "Nhận định ban đầu, chưa kiểm chứng",
+      "verifiedAt": "",
+      "createdAt": "2000-01-01T00:00:00.000Z",
+      "updatedAt": "2000-01-01T00:00:00.000Z"
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "kn-cau-truc",
+      "title": "Cấu trúc hệ thống Não TK",
+      "content": "Mã nguồn: repo công khai, chạy bằng GitHub Pages.\nDữ liệu: repo riêng tư, file data/brain.json.\nBản đọc cho AI: data/KNOWLEDGE.md.",
+      "source": "Dữ liệu mẫu",
+      "tags": [
+        "he-thong",
+        "nao-tk"
+      ],
+      "related_ids": [
+        "kn-prompt",
+        "kn-kiem-chung"
+      ],
+      "createdAt": "2000-01-01T00:00:00.000Z",
+      "updatedAt": "2000-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "kn-prompt",
+      "title": "Mẫu prompt chuẩn",
+      "content": "Vai trò: ...\nBối cảnh: ...\nNhiệm vụ: ...\nRàng buộc: ...\nĐịnh dạng đầu ra: ...\nYêu cầu nêu rõ điều chưa chắc chắn và nguồn.",
+      "source": "Dữ liệu mẫu",
+      "tags": [
+        "prompt",
+        "nao-tk"
+      ],
+      "related_ids": [
+        "kn-kiem-chung"
+      ],
+      "createdAt": "2000-01-01T00:00:00.000Z",
+      "updatedAt": "2000-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "kn-kiem-chung",
+      "title": "Quy tắc kiểm chứng thông tin",
+      "content": "1. Tách dữ kiện và ý kiến.\n2. Ghi nguồn và ngày.\n3. Không coi câu trả lời của AI là sự thật khi chưa đối chiếu.",
+      "source": "Dữ liệu mẫu",
+      "tags": [
+        "khoa-hoc"
+      ],
+      "related_ids": [],
+      "createdAt": "2000-01-01T00:00:00.000Z",
+      "updatedAt": "2000-01-01T00:00:00.000Z"
+    }
+  ],
+  "deleted": {},
+  "log": []
+}
