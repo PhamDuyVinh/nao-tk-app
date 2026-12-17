@@ -193,7 +193,7 @@
       if (!records.length) throw new Error('Không đọc được ghi chú nào.');
       const clean = records.filter((r) => !C.hasSecret(r)), secrets = records.length - clean.length;
       if (!(await ask('Nhập ' + clean.length + ' ghi chú?', 'Ví dụ: ' + clean.slice(0, 3).map((r) => r.title).join(' | ') + (secrets ? '. Bỏ ' + secrets + ' ghi chú chứa token/key.' : ''), 'Nhập'))) return;
-      const r = C.addImported(next, clean); save(next, 'Nhập ' + r.added + ' ghi chú từ ' + file.name); toast('Đã nhập ' + r.added + ', bỏ qua ' + r.skipped + ' bản trùng.'); render();
+      const r = C.addImported(next, clean); save(next, 'Nhập ' + r.added + ' ghi chú từ ' + file.name); toast('Đã nhập ' + r.added + ', bỏ qua ' + r.skipped + ' bản trùng.' + (r.changed ? ' ' + r.changed + ' mục khác nội dung cũ, gắn nhãn [Bản mới].' : '')); render();
     } catch (e) { toast('Lỗi nhập: ' + e.message, true); }
   }
   async function restoreFile(file) {
@@ -203,6 +203,14 @@
       if (C.hasSecret(inc)) throw new Error('File chứa chuỗi giống token/API key.');
       backup('nao-truoc-khoi-phuc'); const next = C.restore(data, obj); save(next, 'Khôi phục từ ' + file.name); toast('Đã khôi phục.'); render();
     } catch (e) { toast('Lỗi khôi phục: ' + e.message, true); }
+  }
+  async function organizeNotes() {
+    const next = clone(), s = C.organize(next);
+    if (!s.roots && !s.linked && !s.merged) { toast('Ghi chú đã gọn, không có gì để gom.'); return; }
+    if (!(await ask('Gom & dọn ghi chú đã nhập?', 'Tạo ' + s.roots + ' ghi chú gốc, gắn thẻ và liên kết ' + s.linked + ' mục, gộp ' + s.merged + ' bản trùng hệt. Một bản sao lưu sẽ được tải về trước.', 'Gom'))) return;
+    backup('nao-truoc-khi-gom');
+    if (save(next, 'Gom ghi chú đã nhập: ' + s.linked + ' mục')) toast('Đã gom xong. Bấm Đồng bộ để đẩy lên GitHub.');
+    render();
   }
   const picker = (label, accept, fn) => h('label', { class: 'file' }, label, h('input', { type: 'file', accept, onchange: (e) => { if (e.target.files[0]) fn(e.target.files[0]); e.target.value = ''; } }));
 
@@ -243,7 +251,8 @@
       h('div', { class: 'card' }, h('h3', null, 'Sao lưu và khôi phục'), h('div', { class: 'row' },
         h('button', { onclick: () => { backup(); render(); } }, 'Xuất sao lưu JSON'),
         h('button', { onclick: () => download('KNOWLEDGE.md', C.toMarkdown(data.knowledge), 'text/markdown') }, 'Xuất Markdown'),
-        picker('Nhập / gộp (.json, .md)', '.json,.md,.markdown,.txt', importFile), picker('Khôi phục (ghi đè)', '.json', restoreFile)))];
+        picker('Nhập / gộp (.json, .md)', '.json,.md,.markdown,.txt', importFile), picker('Khôi phục (ghi đè)', '.json', restoreFile),
+        h('button', { onclick: organizeNotes }, 'Gom & dọn ghi chú đã nhập')))];
   }
 
   function render() {

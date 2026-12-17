@@ -1,7 +1,7 @@
 /* Logic thuần (không đụng DOM) - chạy được cả trên trình duyệt và Node để kiểm thử */
 (function (root) {
   'use strict';
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const SEED_TS = '2000-01-01T00:00:00.000Z';
   const LOG_MAX = 300;
   const KINDS = ['ai', 'knowledge'];
@@ -168,26 +168,83 @@
     });
   }
 
+  /* ---------- Ghi chú gốc theo file ---------- */
+  const MD_SOURCE = /^Import: (.+\.(?:md|markdown|txt))$/i;
+  const fileOf = (r) => { const m = str(r.source).match(MD_SOURCE); return m ? m[1] : ''; };
+  const baseName = (f) => f.replace(/\.(md|markdown|txt)$/i, '');
+  const fileTag = (f) => fold(baseName(f)).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'file';
+  /* ID và nội dung cố định theo tên file, để hai máy cùng gom không sinh bản trùng */
+  function rootId(f) { let n = 5381; for (const c of norm(f)) n = ((n * 33) ^ c.codePointAt(0)) >>> 0; return 'kn-goc-' + n.toString(36); }
+
+  function ensureRoot(data, f) {
+    const id = rootId(f);
+    let root = data.knowledge.find((k) => k.id === id);
+    if (root) return { root, created: false };
+    delete data.deleted[id];
+    root = cleanRecord('knowledge', { id, title: baseName(f), content: 'File gốc: ' + f, source: 'Import: ' + f, tags: [fileTag(f), 'file-goc'] });
+    data.knowledge.push(root);
+    return { root, created: true };
+  }
+  /* Gắn thẻ file và liên kết về ghi chú gốc; trả về true nếu có thay đổi */
+  function attach(rec, root, tagName) {
+    if (rec.id === root.id) return false;
+    const tags = list(rec.tags.concat(tagName)), rel = list(rec.related_ids.concat(root.id));
+    if (tags.length === rec.tags.length && rel.length === rec.related_ids.length) return false;
+    rec.tags = tags; rec.related_ids = rel; rec.updatedAt = now();
+    return true;
+  }
+  const sameNote = (a, b) => norm(a.title) === norm(b.title) && norm(a.content) === norm(b.content);
+
   /* Thêm ghi chú nhập vào: bỏ qua bản trùng, không ghi đè bản đã có; nối [[Tiêu đề]] thành liên kết */
   function addImported(data, records) {
-    let added = 0, skipped = 0; const map = {}, fresh = [];
+    let added = 0, skipped = 0, changed = 0; const map = {}, fresh = [], placed = [];
     records.forEach((r) => {
-      const same = data.knowledge.find((k) => norm(k.title) === norm(r.title) && norm(k.content) === norm(r.content));
-      if (same) { map[r.id] = same.id; skipped++; return; }
-      const rec = Object.assign({}, r);
+      const same = data.knowledge.find((k) => sameNote(k, r));
+      if (same) { map[r.id] = same.id; placed.push([same, fileOf(r)]); skipped++; return; }
+      const rec = Object.assign({}, r), f = fileOf(rec);
+      if (f && data.knowledge.some((k) => fileOf(k) === f && norm(k.title) === norm(rec.title))) { rec.title = '[Bản mới] ' + rec.title; changed++;
+        const again = data.knowledge.find((k) => sameNote(k, rec));
+        if (again) { map[r.id] = again.id; changed--; skipped++; return; } }
       if (data.knowledge.some((k) => k.id === rec.id) || data.ai.some((a) => a.id === rec.id)) { rec.id = uid('kn'); map[r.id] = rec.id; }
       if (data.deleted[rec.id]) { delete data.deleted[rec.id]; rec.updatedAt = now(); }
-      data.knowledge.push(rec); fresh.push(rec); added++;
+      data.knowledge.push(rec); fresh.push(rec); placed.push([rec, f]); added++;
     });
     fresh.forEach((rec) => {
       const links = [...rec.content.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)]
         .map((m) => data.knowledge.find((k) => norm(k.title) === norm(m[1]))).filter(Boolean).map((k) => k.id);
       rec.related_ids = list(rec.related_ids.map((i) => map[i] || i).concat(links)).filter((i) => i !== rec.id);
     });
-    return { added, skipped };
+    placed.forEach(([rec, f]) => { if (f) attach(rec, ensureRoot(data, f).root, fileTag(f)); });
+    return { added, skipped, changed };
+  }
+
+  /* Gom ghi chú đã nhập từ trước: tạo ghi chú gốc, gắn thẻ, liên kết, gộp bản trùng hệt trong cùng file */
+  function organize(data) {
+    const stats = { roots: 0, linked: 0, merged: 0 }, seen = new Map(), swap = {};
+    const items = data.knowledge.filter((k) => fileOf(k) && k.id !== rootId(fileOf(k)))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+    items.forEach((k) => {
+      const key = JSON.stringify([norm(fileOf(k)), norm(k.title), norm(k.content)]), keep = seen.get(key);
+      if (!keep) { seen.set(key, k); return; }
+      keep.tags = list(keep.tags.concat(k.tags)); keep.related_ids = list(keep.related_ids.concat(k.related_ids));
+      keep.updatedAt = now(); swap[k.id] = keep.id; data.deleted[k.id] = now(); stats.merged++;
+    });
+    if (stats.merged) {
+      data.knowledge = data.knowledge.filter((k) => !swap[k.id]);
+      data.knowledge.forEach((k) => {
+        const rel = list(k.related_ids.map((i) => swap[i] || i)).filter((i) => i !== k.id);
+        if (rel.join() !== k.related_ids.join()) { k.related_ids = rel; k.updatedAt = now(); }
+      });
+    }
+    seen.forEach((k) => {
+      const f = fileOf(k), r = ensureRoot(data, f);
+      if (r.created) stats.roots++;
+      if (attach(k, r.root, fileTag(f))) stats.linked++;
+    });
+    return stats;
   }
 
   const api = { VERSION, SEED_TS, LOG_MAX, now, uid, norm, fold, safeUrl, list, empty, cleanRecord, normalize, hash, snapshot,
-    merge, restore, similar, duplicates, search, hasSecret, toMarkdown, fromMarkdown, fromLegacyJson, addImported };
+    merge, restore, similar, duplicates, search, hasSecret, toMarkdown, fromMarkdown, fromLegacyJson, addImported, organize, rootId };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(this);
